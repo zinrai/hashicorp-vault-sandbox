@@ -9,8 +9,14 @@ x-vault: &vault
   group_add:
     - "${HOST_GID:-1000}"
 
-# A profile, not always on: the Workload Vault cannot start until its seal
+# A profile for each cluster, not one always on: either can be stood up
+# alone, and starting one must not start the other before its keys and
+# certificates exist. The Workload Vault also cannot start until its seal
 # has been provisioned.
+x-foundation: &foundation
+  <<: *vault
+  profiles: [foundation-vault]
+
 x-workload: &workload
   <<: *vault
   profiles: [workload-vault]
@@ -53,6 +59,7 @@ services:
   foundation-vault-lb:
     <<: *load-balancer
     container_name: foundation-vault-lb
+    profiles: [foundation-vault]
     volumes:
       - ./foundation-vault/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
       - ./foundation-vault/ca/root.crt:/usr/local/etc/haproxy/ca.crt:ro
@@ -61,7 +68,7 @@ services:
         ipv4_address: 172.28.0.5
 
   foundation-vault-0:
-    <<: *vault
+    <<: *foundation
     container_name: foundation-vault-0
     volumes:
       - ./foundation-vault/config/foundation-vault-0:/vault/config:ro
@@ -73,7 +80,7 @@ services:
         ipv4_address: 172.28.0.10
 
   foundation-vault-1:
-    <<: *vault
+    <<: *foundation
     container_name: foundation-vault-1
     volumes:
       - ./foundation-vault/config/foundation-vault-1:/vault/config:ro
@@ -85,7 +92,7 @@ services:
         ipv4_address: 172.28.0.11
 
   foundation-vault-2:
-    <<: *vault
+    <<: *foundation
     container_name: foundation-vault-2
     volumes:
       - ./foundation-vault/config/foundation-vault-2:/vault/config:ro

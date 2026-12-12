@@ -8,6 +8,15 @@ x-vault: &vault
   # on a host (root:vault), and the vault user reads them through the group.
   group_add:
     - "${HOST_GID:-1000}"
+  # Healthy once the node answers, sealed or not, not once its process
+  # runs: `up --wait` then returns only when vault-ceremony can reach it.
+  # vault status exits 2 for a sealed node and 1 for one that does not
+  # answer. The node's own address, since it listens on no other.
+  healthcheck:
+    test: ["CMD-SHELL", "vault status -address=https://$$(hostname -i):8200 -ca-cert=/vault/tls/ca.crt >/dev/null; [ $$? -ne 1 ]"]
+    interval: 2s
+    timeout: 5s
+    retries: 30
 
 # A profile for each cluster, not one always on: either can be stood up
 # alone, and starting one must not start the other before its keys and

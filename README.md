@@ -56,7 +56,7 @@ $ cd foundation-vault && . ./env
 $ for p in alice bob carol safe-hq safe-dc2; do pgp-personas person --name $p --pubkey pubkeys/$p.gpg; done
 $ for n in 0 1 2; do d=tls/foundation-vault-$n; mkdir -p $d && mkcert -ecdsa -cert-file $d/server.crt -key-file $d/server.key 172.28.0.1$n 172.28.0.5 && chmod 0640 $d/server.key && cp ca/rootCA.pem $d/ca.crt; done
 $ cp ca/rootCA.pem ca/root.crt
-$ docker compose --profile foundation-vault up -d
+$ docker compose --profile foundation-vault up -d --wait
 $ vault-ceremony init
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --node foundation-vault-0 --as $h; done
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --as $h; done     # again if a node has not joined yet
@@ -100,7 +100,7 @@ Then start it, and initialize it. The seal unseals every node:
 $ for p in alice bob carol safe-hq safe-dc2; do pgp-personas person --name $p --pubkey pubkeys/$p.gpg; done
 $ for n in 0 1 2; do d=tls/workload-vault-$n; mkdir -p $d && mkcert -ecdsa -cert-file $d/server.crt -key-file $d/server.key 172.29.0.1$n 172.29.0.5 && chmod 0640 $d/server.key && cp ca/rootCA.pem $d/ca.crt; done
 $ cp ca/rootCA.pem ca/root.crt
-$ docker compose --profile workload-vault up -d
+$ docker compose --profile workload-vault up -d --wait
 $ vault-ceremony init
 $ vault-ceremony initial-root-token --as alice | pgp-personas decrypt --as alice | vault-ceremony bootstrap --as alice
 ```

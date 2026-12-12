@@ -18,7 +18,7 @@ Stop a node only while autopilot shows `Failure Tolerance: 1`.
 ```bash
 $ docker compose stop foundation-vault-1
 $ vault operator raft autopilot state
-$ docker compose start foundation-vault-1
+$ docker compose up -d --wait foundation-vault-1
 $ for h in alice bob safe-hq; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --node foundation-vault-1 --as $h; done
 ```
 
@@ -53,7 +53,7 @@ $ docker compose stop foundation-vault-0
 $ vault-ceremony status
 $ vault status                             # through the load balancer, from the new active node
 $ docker compose logs foundation-vault-lb  # which node it sends to
-$ docker compose start foundation-vault-0
+$ docker compose up -d --wait foundation-vault-0
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --node foundation-vault-0 --as $h; done
 ```
 
@@ -62,11 +62,11 @@ $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt
 One node at a time, `foundation-vault-0` last, each once autopilot shows `Failure Tolerance: 1` again:
 
 ```bash
-$ docker compose restart foundation-vault-2
+$ docker compose up -d --wait --force-recreate foundation-vault-2
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --node foundation-vault-2 --as $h; done
 ```
 
-If the node is not listening yet, the unseal reports it as unreachable; run it again.
+A new container, not a restarted one: `restart` cannot wait until the node answers, and the node's state is in its volumes, so the two are the same to Vault.
 
 ## Generating a Root Token
 
@@ -127,11 +127,11 @@ Restore into fresh nodes, with only the first one running until it has been rest
 $ docker compose stop foundation-vault-0 foundation-vault-1 foundation-vault-2
 $ docker compose rm -f foundation-vault-0 foundation-vault-1 foundation-vault-2
 $ docker volume rm $(docker volume ls -q | grep -E '_foundation-[0-2]-(data|audit)$')
-$ docker compose up -d foundation-vault-0
+$ docker compose up -d --wait foundation-vault-0
 $ vault-ceremony restore --snapshot state/snapshots/<time>.snap --shares state/snapshots/<time>.shares.json
-$ docker compose restart foundation-vault-0
+$ docker compose up -d --wait --force-recreate foundation-vault-0
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --node foundation-vault-0 --as $h; done
-$ docker compose up -d foundation-vault-1 foundation-vault-2
+$ docker compose up -d --wait foundation-vault-1 foundation-vault-2
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --as $h; done
 $ vault login -method=userpass username=alice
 ```

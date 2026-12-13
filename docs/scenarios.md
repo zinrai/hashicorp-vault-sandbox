@@ -126,7 +126,7 @@ Restore into fresh nodes, with only the first one running until it has been rest
 ```bash
 $ docker compose stop foundation-vault-0 foundation-vault-1 foundation-vault-2
 $ docker compose rm -f foundation-vault-0 foundation-vault-1 foundation-vault-2
-$ docker volume rm $(docker volume ls -q | grep -E '_foundation-[0-2]-(data|audit)$')
+$ docker volume rm $(docker volume ls -q | grep -E '_foundation-vault-[0-2]-(data|audit)$')
 $ docker compose up -d --wait foundation-vault-0
 $ vault-ceremony restore --snapshot state/snapshots/<time>.snap --shares state/snapshots/<time>.shares.json
 $ docker compose up -d --wait --force-recreate foundation-vault-0

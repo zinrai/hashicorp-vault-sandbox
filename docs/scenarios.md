@@ -46,13 +46,13 @@ $ vault-ceremony status                  # workload-vault-1 unsealed
 
 ## Leader Failover (Foundation)
 
-Stop the leader (assume `foundation-vault-0`), wait about 15 seconds for another node to become active, and for the load balancer to send to it, then bring it back:
+Stop the leader (assume `foundation-vault-0`). Another node becomes active once the others stop hearing from it, which `vault-ceremony status` shows, and the load balancer sends to it once its health check passes, which the load balancer's log shows as `is UP`. From then on, `vault status` answers through the load balancer. Then bring the old leader back:
 
 ```bash
 $ docker compose stop foundation-vault-0
-$ vault-ceremony status
-$ vault status                             # through the load balancer, from the new active node
+$ vault-ceremony status                    # which node is active
 $ docker compose logs foundation-vault-lb  # which node it sends to
+$ vault status                             # through the load balancer, from the new active node
 $ docker compose up -d --wait foundation-vault-0
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --node foundation-vault-0 --as $h; done
 ```
@@ -133,6 +133,7 @@ $ docker compose up -d --wait --force-recreate foundation-vault-0
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --node foundation-vault-0 --as $h; done
 $ docker compose up -d --wait foundation-vault-1 foundation-vault-2
 $ for h in alice bob carol; do vault-ceremony key --as $h | pgp-personas decrypt --as $h | vault-ceremony unseal --as $h; done
+$ docker compose logs foundation-vault-lb  # is UP: it sends to the active node again
 $ vault login -method=userpass username=alice
 ```
 

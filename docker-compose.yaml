@@ -200,6 +200,13 @@ networks:
     ipam:
       config:
         - subnet: 172.29.0.0/24
+  # The seals', for the way out to a KMS API. A subnet of its own, not one
+  # Docker picks: Docker picks from the range the clusters use, and takes
+  # a cluster's while that cluster is not up, which then cannot start.
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
 
 # tmpfs owned by the vault user, not a plain volume: a plain volume is
 # created root-owned, and the socket has no business on disk.

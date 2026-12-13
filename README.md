@@ -73,6 +73,12 @@ $ vault secrets enable -path=secret kv-v2
 
 ### Workload Vault
 
+With the development seal, the Workload Vault needs nothing from the Foundation Vault, and can be stood up alone, as a Vault for [hashicorp-vault-lab](https://github.com/zinrai/hashicorp-vault-lab) to run on. Then skip the Foundation Vault, and start from the sandbox's directory, after `. sandbox/env.sh`:
+
+```bash
+$ cd workload-vault
+```
+
 Provision its seal. The development seal's key is made here, as a file:
 
 ```bash
@@ -105,7 +111,14 @@ $ vault-ceremony init
 $ vault-ceremony initial-root-token --as alice | pgp-personas decrypt --as alice | vault-ceremony bootstrap --as alice
 ```
 
-Log in as for the Foundation Vault. `cd <cluster> && . ./env` switches between the two; log in again after switching.
+Log in as alice with their initial password:
+
+```bash
+$ pgp-personas decrypt --as alice < state/passwords/alice.asc
+$ vault login -method=userpass username=alice
+```
+
+`cd <cluster> && . ./env` switches between the two clusters; log in again after switching.
 
 ### Applications
 
